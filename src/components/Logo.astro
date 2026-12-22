@@ -1,0 +1,10 @@
+---
+/** Horizontal lockup built from GRD's own logo artwork. Colour follows currentColor. */
+import { grd, mark, tagline } from '../assets/brand/logo-paths';
+interface Props { class?: string }
+---
+<svg class={Astro.props.class} viewBox="0 0 4960 1050" fill="currentColor" fill-rule="evenodd" aria-hidden="true" focusable="false">
+  <path d={mark.d} />
+  <path d={grd.d} transform="translate(2590 40) scale(1.180)" />
+  <path d={tagline.d} transform="translate(2600 850) scale(0.985)" />
+</svg>

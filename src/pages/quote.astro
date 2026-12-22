@@ -1,0 +1,36 @@
+---
+import Icon from '../components/Icon.astro';
+import QuoteWizard from '../components/QuoteWizard';
+import { business } from '../config/business';
+import Layout from '../layouts/Layout.astro';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Request a quote', href: '/quote/' }];
+---
+<Layout title="Request a Moving Quote | GRD Moving and Storage" description="Tell GRD Moving and Storage what’s moving, where and when, and get a quote for your Mississauga or GTA move. A few short steps, with no obligation." schema={[breadcrumbSchema(crumbs)]} dock={false}>
+  <section class="on-dark bg-ink pt-10 pb-44 text-white lg:pt-16 lg:pb-56"><div class="wrap">
+    <h1 class="display h-page max-w-[16ch]">Let’s plan your move.</h1>
+    <p class="lead mt-5 max-w-[54ch] text-mist">Five short steps. The more you tell us about access and size, the better the quote.</p>
+  </div></section>
+  <section class="wrap -mt-32 grid items-start gap-10 pb-[var(--section)] lg:-mt-40 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-14">
+    <div class="min-w-0">
+      <QuoteWizard client:load />
+      <noscript><p class="mt-4 rounded-card bg-ivory p-5">The form needs JavaScript. Please call {business.phone.display} or email {business.email}.</p></noscript>
+    </div>
+    <aside class="grid gap-7 lg:sticky lg:top-0 lg:pt-52" aria-label="Other ways to reach us">
+      <div>
+        <h2 class="h-md">Sooner talk?</h2>
+        <ul class="mt-4 grid gap-1">
+          <li><a class="way" href={`tel:${business.phone.tel}`}><Icon name="phone" /> {business.phone.display}</a></li>
+          {business.whatsapp.enabled && <li><a class="way" href={business.whatsapp.url} rel="noopener"><Icon name="chat" /> WhatsApp</a></li>}
+          {business.email && <li><a class="way" href={`mailto:${business.email}`}><Icon name="mail" /> {business.email}</a></li>}
+        </ul>
+        <p class="small mt-3 text-soft">Open {business.hours.display}.</p>
+      </div>
+      <div class="border-t border-rule pt-6"><h2 class="font-semibold">Moving this week?</h2><p class="mt-1.5 text-soft">Call instead of using the form. It’s the quickest way to find out what’s possible.</p></div>
+    </aside>
+  </section>
+</Layout>
+<style>
+  .way { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; font-weight: 600; overflow-wrap: anywhere; }
+  .way:hover { color: var(--color-blanket); text-decoration: underline; text-underline-offset: 4px; }
+</style>

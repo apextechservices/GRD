@@ -1,0 +1,32 @@
+---
+/** How arranging a move works: five stops joined by one line of stitching. */
+import { process } from '../data/content';
+---
+<ol class="steps">
+  {process.map((p, i) => (
+    <li data-draw style={`--i:${i}`}>
+      <span class="knot" aria-hidden="true">{i + 1}</span>
+      <h3 class="h-md">{p.title}</h3>
+      <p class="mt-2 text-soft">{p.body}</p>
+    </li>
+  ))}
+</ol>
+<style>
+  .steps { display: grid; }
+  li { position: relative; padding: 0 0 2.5rem 4.25rem; }
+  li:last-child { padding-bottom: 0; }
+  .knot { position: absolute; left: 0; top: -0.45rem; z-index: 1; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--color-blanket); color: #fff; font-weight: 700; }
+  li:not(:last-child)::after { content: ''; position: absolute; left: 1.3rem; top: 2.6rem; bottom: 0.7rem; width: 2px; background: repeating-linear-gradient(var(--color-blanket) 0 8px, transparent 8px 14px); }
+  :global(.js) li:not(:last-child)::after { clip-path: inset(0 0 100% 0); }
+  :global(.js) li.in:not(:last-child)::after { clip-path: inset(0); transition: clip-path 0.7s calc(0.15s + var(--i) * 0.12s) var(--ease-move); }
+  :global(.js) .knot { transform: scale(0.6); opacity: 0; }
+  :global(.js) li.in .knot { transform: none; opacity: 1; transition: transform 0.5s calc(var(--i) * 0.12s) var(--ease-out), opacity 0.3s calc(var(--i) * 0.12s); }
+  @media (min-width: 64rem) {
+    .steps { grid-template-columns: repeat(5, 1fr); }
+    li { padding: 4.5rem 1.75rem 0 0; }
+    .knot { top: 0; }
+    li:not(:last-child)::after { left: 3.4rem; right: 0.65rem; top: 1.3rem; bottom: auto; width: auto; height: 2px; background: repeating-linear-gradient(90deg, var(--color-blanket) 0 8px, transparent 8px 14px); }
+    :global(.js) li:not(:last-child)::after { clip-path: inset(0 100% 0 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { :global(.js) li:not(:last-child)::after { clip-path: none !important; } :global(.js) .knot { transform: none; opacity: 1; } }
+</style>

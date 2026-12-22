@@ -1,0 +1,20 @@
+---
+/** Inner-page opening. Layout stays constant; photo is optional. */
+import type { ImageMetadata } from 'astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Photo from './Photo.astro';
+interface Props { title: string; intro: string; crumbs: { label: string; href: string }[]; photo?: ImageMetadata; alt?: string; focus?: string }
+const { title, intro, crumbs, photo, alt = '', focus } = Astro.props;
+---
+<section class="on-dark overflow-clip bg-ink text-white">
+  <div class:list={['wrap grid gap-10 pt-8 lg:pt-12', photo ? 'lg:grid-cols-[1.05fr_.95fr] lg:gap-16' : 'pb-16 lg:pb-24']}>
+    <div class:list={[photo && 'lg:pb-20']}>
+      <Breadcrumbs items={crumbs} />
+      <h1 class="display h-page rise mt-8 max-w-[18ch] lg:mt-14">{title}</h1>
+      <p class="lead rise mt-6 max-w-[58ch] text-mist" style="animation-delay:.1s">{intro}</p>
+      <div class="rise mt-8 flex flex-wrap gap-3 empty:hidden" style="animation-delay:.18s"><slot /></div>
+    </div>
+    {photo && <Photo src={photo} alt={alt} focus={focus} eager unwrap sizes="(min-width: 64rem) 46vw, 100vw" class="aspect-[4/3] !rounded-b-none max-lg:-mx-[var(--gutter)] max-lg:!rounded-none lg:aspect-auto lg:min-h-[30rem]" />}
+  </div>
+</section>
+<style>.rise { animation: rise 0.75s var(--ease-out) backwards; }</style>

@@ -1,0 +1,20 @@
+---
+import { business } from '../config/business';
+import Icon from './Icon.astro';
+interface Props { title?: string; body?: string }
+const { title = 'Tell us what’s moving. We’ll take it from there.', body = 'The form takes a couple of minutes. If you’d sooner talk, we’re on the phone from 8 am to 8 pm, every day.' } = Astro.props;
+---
+<section class="blanket on-dark relative overflow-clip" data-quiet>
+  <i class="tape" style="top:14%" aria-hidden="true"></i><i class="tape" style="bottom:12%" aria-hidden="true"></i>
+  <div class="wrap relative py-[clamp(6rem,13vw,11rem)]">
+    <h2 class="display h-xl max-w-[15ch]" data-reveal>{title}</h2>
+    <p class="lead mt-6 max-w-[48ch]" data-reveal style="--i:1">{body}</p>
+    <div class="mt-9 flex flex-wrap gap-3" data-reveal style="--i:2">
+      <a href="/quote/" class="btn btn-gold max-sm:w-full">Get my moving quote <Icon name="arrow" class="go" /></a>
+      <a href={`tel:${business.phone.tel}`} class="btn btn-line max-sm:w-full"><Icon name="phone" /> Call {business.phone.display}</a>
+    </div>
+  </div>
+</section>
+<style>
+  .tape { position: absolute; left: -3%; right: -3%; height: clamp(2.2rem, 4.5vw, 3.75rem); background: linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.09)); rotate: -1.6deg; }
+</style>

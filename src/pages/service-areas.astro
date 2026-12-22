@@ -1,0 +1,31 @@
+---
+import AreaMap from '../components/AreaMap.astro';
+import ClosingCta from '../components/ClosingCta.astro';
+import PageHero from '../components/PageHero.astro';
+import QuoteStarter from '../components/QuoteStarter.astro';
+import { regions } from '../data/content';
+import Layout from '../layouts/Layout.astro';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Service areas', href: '/service-areas/' }];
+---
+<Layout title="Service Areas: Mississauga, Toronto & GTA Movers | GRD" description="GRD Moving and Storage serves Mississauga, Brampton, Toronto, Vaughan, Markham, Oakville, Burlington, Hamilton and nearby cities. See local moving tips." schema={[breadcrumbSchema(crumbs)]}>
+  <PageHero title="Where we move people" intro="Our base is in Mississauga, by the airport. From there we work across the Greater Toronto Area and west to Hamilton." crumbs={crumbs} />
+  <section class="section"><div class="wrap"><h2 class="sr-only">Service area map</h2><AreaMap /></div></section>
+  <section class="section bg-ivory" aria-labelledby="loc-h"><div class="wrap">
+    <h2 id="loc-h" class="display h-lg mb-12 max-w-[18ch] lg:mb-16" data-reveal>Every area has its own quirks</h2>
+    <div class="grid gap-14 lg:grid-cols-2 lg:gap-x-24 lg:gap-y-20">
+      {regions.map((r) => (
+        <section data-reveal aria-labelledby={`r-${r.id}`} class="border-t-2 border-dashed border-blanket/45 pt-7">
+          <h3 id={`r-${r.id}`} class="h-md">{r.title}</h3>
+          <p class="mt-3 max-w-[56ch]">{r.body}</p>
+          <p class="mt-3 max-w-[56ch] text-soft"><strong class="text-text">Worth knowing.</strong> {r.tip}</p>
+        </section>
+      ))}
+    </div>
+  </div></section>
+  <section class="section"><div class="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-24">
+    <div><h2 class="display h-lg max-w-[14ch]" data-reveal>Don’t see your city?</h2><p class="lead mt-5 max-w-[46ch] text-soft">Send us both ends of the move anyway. We take on long-distance moves as well, and we’ll tell you plainly if it’s one we can’t do.</p></div>
+    <QuoteStarter id="area" class="shadow-[0_0_0_1px_var(--color-rule),0_24px_50px_-36px_rgb(16_19_27/.5)]" button="Ask about my route" />
+  </div></section>
+  <ClosingCta />
+</Layout>

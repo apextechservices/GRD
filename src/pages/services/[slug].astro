@@ -1,0 +1,75 @@
+---
+import ClosingCta from '../../components/ClosingCta.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/Photo.astro';
+import Process from '../../components/Process.astro';
+import ReviewNotes from '../../components/ReviewNotes.astro';
+import { business } from '../../config/business';
+import { reviewsById } from '../../data/reviews';
+import { services } from '../../data/services';
+import Layout from '../../layouts/Layout.astro';
+import { breadcrumbSchema, faqSchema, serviceSchema } from '../../lib/schema';
+export const getStaticPaths = () => services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+const { service: s } = Astro.props;
+const path = `/services/${s.slug}/`;
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }, { label: s.name, href: path }];
+const others = services.filter((o) => o.slug !== s.slug);
+---
+<Layout title={s.seo.title} description={s.seo.description} schema={[breadcrumbSchema(crumbs), serviceSchema(s.name, s.seo.description, path), faqSchema(s.faqs)]}>
+  <PageHero title={s.headline} intro={s.intro} crumbs={crumbs} photo={s.photo} alt={s.alt} focus={s.focus}>
+    <a href="/quote/" class="btn btn-gold max-sm:w-full">Get my moving quote <Icon name="arrow" class="go" /></a>
+    <a href={`tel:${business.phone.tel}`} class="btn btn-line max-sm:w-full"><Icon name="phone" /> Call GRD</a>
+  </PageHero>
+
+  <section class="section" aria-labelledby="ben-h">
+    <div class="wrap grid gap-14 lg:grid-cols-[1.25fr_1fr] lg:gap-24">
+      <div>
+        <h2 id="ben-h" class="display h-lg mb-10 max-w-[16ch]" data-reveal>{s.name}, done with care</h2>
+        <dl class="grid gap-9">
+          {s.benefits.map((b, i) => <div data-reveal style={`--i:${i}`} class="border-l-2 border-dashed border-blanket pl-6"><dt class="h-md">{b.title}</dt><dd class="mt-2 max-w-[54ch] text-soft">{b.body}</dd></div>)}
+        </dl>
+      </div>
+      <div class="self-start rounded-card bg-ivory p-7 lg:p-9" data-reveal>
+        <h2 class="h-md">{s.covers.title}</h2>
+        <ul class="mt-5 grid gap-3">{s.covers.items.map((c) => <li class="flex gap-3"><Icon name="check" class="mt-1 shrink-0 text-blanket" /> {c}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="pb-[var(--section)]" aria-labelledby="prep-h">
+    <div class="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-24">
+      <figure><Photo src={s.second.photo} alt={s.second.alt} unwrap sizes="(min-width: 64rem) 46vw, 100vw" focus={s.second.focus} class="aspect-[5/4]" /><figcaption class="small mt-3 text-soft">{s.second.caption}</figcaption></figure>
+      <div>
+        <h2 id="prep-h" class="display h-lg mb-8" data-reveal>How to get ready</h2>
+        <ul class="grid gap-6">{s.prepare.map((p) => <li><h3 class="font-semibold">{p.title}</h3><p class="mt-1 text-soft">{p.body}</p></li>)}</ul>
+        <p class="mt-8"><a href="/moving-checklist/" class="link">Open the full checklist <Icon name="arrow" size={18} class="go" /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-ivory" aria-labelledby="how-h"><div class="wrap"><h2 id="how-h" class="display h-lg mb-12 lg:mb-16" data-reveal>How it works</h2><Process /></div></section>
+
+  <section class="section" aria-labelledby="fb-h">
+    <div class="wrap">
+      <h2 id="fb-h" class="display h-lg mb-12 max-w-[18ch]" data-reveal>What customers told Google</h2>
+      <ReviewNotes items={reviewsById(s.reviewIds)} />
+      <p class="small mt-10 text-soft">Our summaries of public reviews. Each link leads to the original.</p>
+    </div>
+  </section>
+
+  <section class="section bg-ivory" aria-labelledby="faq-h">
+    <div class="wrap grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24"><h2 id="faq-h" class="display h-lg max-w-[12ch]" data-reveal>Common questions</h2><Faq items={s.faqs} name="service-faq" /></div>
+  </section>
+
+  <section class="section" aria-labelledby="more-h">
+    <div class="wrap">
+      <h2 id="more-h" class="h-md mb-6">Other ways we can help</h2>
+      <ul class="border-t border-rule sm:grid sm:grid-cols-2 sm:gap-x-12">
+        {others.map((o) => <li><a href={`/services/${o.slug}/`} class="group flex items-center justify-between gap-4 border-b border-rule py-5 font-semibold hover:text-blanket"><span>{o.name}<span class="mt-0.5 block font-normal text-soft">{o.line}</span></span><Icon name="arrow" class="shrink-0 transition-transform duration-300 group-hover:translate-x-1.5" /></a></li>)}
+      </ul>
+    </div>
+  </section>
+  <ClosingCta />
+</Layout>

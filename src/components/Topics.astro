@@ -1,0 +1,21 @@
+---
+/** What reviewers mention, with the counts Google shows. Bars are relative to the most common topic. */
+import { business } from '../config/business';
+import { topics } from '../data/reviews';
+const max = Math.max(...topics.map((t) => t.count));
+---
+<dl class="topics" data-draw>
+  {topics.map((t, i) => (
+    <div style={`--w:${t.count / max};--i:${i}`}>
+      <dt>{t.label}</dt><dd><span class="tabular-nums">{t.count}</span><span class="sr-only"> reviews mention this</span></dd>
+      <i aria-hidden="true"></i>
+    </div>
+  ))}
+</dl>
+<p class="small mt-4 text-soft">Number of Google reviews that mention each topic, as grouped by Google on {business.rating.asOf}.</p>
+<style>
+  .topics > div { position: relative; display: flex; justify-content: space-between; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid var(--color-rule); font-weight: 560; font-size: 1.125rem; }
+  i { position: absolute; left: 0; bottom: -2px; height: 3px; width: 100%; background: var(--color-blanket); transform-origin: 0 50%; transform: scaleX(var(--w)); }
+  :global(.js) .topics i { transform: scaleX(0); }
+  :global(.js) .topics.in i { transform: scaleX(var(--w)); transition: transform 0.9s calc(var(--i) * 0.07s) var(--ease-out); }
+</style>

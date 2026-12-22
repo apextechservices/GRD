@@ -1,0 +1,45 @@
+---
+import { addressLine, business } from '../config/business';
+import { footerNav } from '../config/site';
+import { services } from '../data/services';
+import Logo from './Logo.astro';
+const year = new Date().getFullYear();
+---
+<footer class="on-dark bg-ink pt-16 pb-28 text-white md:pt-24 lg:pb-12">
+  <div class="wrap">
+    <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr]">
+      <div class="col-span-2 lg:col-span-1">
+        <Logo class="h-12 w-auto max-w-full text-gold sm:h-16" />
+        <p class="mt-6 max-w-[34ch] text-mist">Home and office moves, packing and storage. Based in Mississauga, working across the GTA.</p>
+      </div>
+      <nav aria-labelledby="f-nav">
+        <h2 id="f-nav" class="mb-3 font-semibold">Site</h2>
+        <ul>{footerNav.map((n) => <li><a class="flink" href={n.href}>{n.label}</a></li>)}</ul>
+      </nav>
+      <nav aria-labelledby="f-serv">
+        <h2 id="f-serv" class="mb-3 font-semibold">Services</h2>
+        <ul>{services.map((s) => <li><a class="flink" href={`/services/${s.slug}/`}>{s.name}</a></li>)}</ul>
+      </nav>
+      <div class="col-span-2 lg:col-span-1">
+        <h2 class="mb-3 font-semibold">Contact</h2>
+        <ul>
+          <li><a class="flink" href={`tel:${business.phone.tel}`}>{business.phone.display}</a></li>
+          {business.whatsapp.enabled && <li><a class="flink" href={business.whatsapp.url} rel="noopener">WhatsApp</a></li>}
+          {business.email && <li><a class="flink" href={`mailto:${business.email}`}>{business.email}</a></li>}
+          <li><a class="flink" href={business.links.directions} rel="noopener">{addressLine}</a></li>
+          <li class="py-2 text-mist">Open {business.hours.display}</li>
+          <li><a class="flink" href={business.links.facebook} rel="noopener">Facebook</a></li>
+          <li><a class="flink" href={business.links.google} rel="noopener">Google profile</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="small mt-14 flex flex-wrap items-center justify-between gap-x-8 gap-y-2 border-t border-ink-3 pt-6 text-mist">
+      <p>© {year} {business.name}</p>
+      <a class="flink" href="/privacy/">Privacy</a>
+    </div>
+  </div>
+</footer>
+<style>
+  .flink { display: inline-block; padding-block: 0.55rem; color: var(--color-mist); overflow-wrap: anywhere; transition: color 0.2s; }
+  .flink:hover { color: var(--color-gold-bright); text-decoration: underline; text-underline-offset: 4px; }
+</style>

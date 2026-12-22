@@ -1,0 +1,133 @@
+---
+import basement from '../assets/photos/basement-wrapped.jpg';
+import machine from '../assets/photos/commercial-machine.jpg';
+import mattresses from '../assets/photos/truck-mattresses.jpg';
+import AreaMap from '../components/AreaMap.astro';
+import ClosingCta from '../components/ClosingCta.astro';
+import Faq from '../components/Faq.astro';
+import Hero from '../components/Hero.astro';
+import Icon from '../components/Icon.astro';
+import Inspect from '../components/Inspect.astro';
+import Photo from '../components/Photo.astro';
+import Process from '../components/Process.astro';
+import QuoteStarter from '../components/QuoteStarter.astro';
+import ReviewNotes from '../components/ReviewNotes.astro';
+import ServiceIndex from '../components/ServiceIndex.astro';
+import Topics from '../components/Topics.astro';
+import { business } from '../config/business';
+import { faqs, strengths } from '../data/content';
+import { featured, reviews } from '../data/reviews';
+import Layout from '../layouts/Layout.astro';
+import { faqSchema } from '../lib/schema';
+const { google } = business.rating;
+---
+<Layout title="Movers in Mississauga & the GTA | GRD Moving and Storage" description="Moving company in Mississauga for homes, condos and offices across the GTA. Packing, storage and careful handling, rated 4.9 on Google. Request a moving quote." schema={[faqSchema(faqs)]}>
+  <Hero />
+
+  <section class="bg-ivory" aria-labelledby="start-h" data-quiet>
+    <div class="wrap grid items-center gap-6 py-10 lg:grid-cols-[auto_1fr] lg:gap-14 lg:py-12">
+      <h2 id="start-h" class="h-md max-w-[14ch]">Where are you moving?</h2>
+      <QuoteStarter id="hero" row button="Start my quote" />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="trust-h">
+    <div class="wrap grid gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-24">
+      <div data-reveal>
+        <h2 id="trust-h" class="display h-lg max-w-[15ch]">People notice when their things arrive in one piece.</h2>
+        <div class="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
+          <p class="display text-[clamp(4.5rem,9vw,7.5rem)] text-blanket"><span class="sr-only">Rated </span>{google.value}</p>
+          <div>
+            <p class="flex gap-1 text-[#d99a1c]" aria-hidden="true">{[1, 2, 3, 4, 5].map(() => <Icon name="star" size={22} fill />)}</p>
+            <p class="mt-1.5 font-semibold">out of 5, from {google.count} Google reviews</p>
+            <p class="small text-soft">Checked {business.rating.asOf}</p>
+          </div>
+        </div>
+        <div class="mt-7 flex flex-wrap gap-x-8">
+          <a href={business.links.google} rel="noopener" class="link">See them on Google <Icon name="external" size={18} /></a>
+          <a href="/reviews/" class="link">Our reviews page</a>
+        </div>
+      </div>
+      <div data-reveal style="--i:1"><h3 class="mb-2 font-semibold text-soft">What customers bring up most</h3><Topics /></div>
+    </div>
+  </section>
+
+  <section class="section bg-ivory" aria-labelledby="serv-h">
+    <div class="wrap">
+      <div class="mb-12 flex flex-wrap items-end justify-between gap-6 lg:mb-16">
+        <h2 id="serv-h" class="display h-lg" data-reveal>What we can move for you</h2>
+        <a href="/services/" class="link">Compare all services <Icon name="arrow" size={18} class="go" /></a>
+      </div>
+      <ServiceIndex />
+    </div>
+  </section>
+
+  <section class="section on-dark bg-ink text-white" aria-labelledby="why-h">
+    <div class="wrap">
+      <div class="mb-12 grid gap-6 lg:mb-16 lg:grid-cols-2 lg:items-end lg:gap-24">
+        <h2 id="why-h" class="display h-lg max-w-[14ch]" data-reveal>Look inside one of our trucks.</h2>
+        <p class="lead max-w-[46ch] text-mist" data-reveal style="--i:1">You can tell a lot about a mover from how the load is packed. This is one of ours, with the parts worth looking at.</p>
+      </div>
+      <Inspect />
+      <dl class="mt-20 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:mt-28 lg:grid-cols-4">
+        {strengths.map((s, i) => (
+          <div data-reveal style={`--i:${i}`}><dt class="h-md text-gold">{s.title}</dt><dd class="mt-3 text-mist">{s.body}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 id="how-h" class="display h-lg mb-12 max-w-[18ch] lg:mb-16" data-reveal>From first call to last box</h2>
+      <Process />
+      <p class="mt-12 lg:mt-16"><a href="/moving-checklist/" class="link">Getting ready? Use our moving checklist <Icon name="arrow" size={18} class="go" /></a></p>
+    </div>
+  </section>
+
+  <section class="pb-[var(--section)]" aria-labelledby="work-h">
+    <div class="wrap">
+      <h2 id="work-h" class="display h-lg mb-10" data-reveal>Real jobs, real furniture</h2>
+      <div class="grid gap-x-5 gap-y-8 md:grid-cols-12">
+        <figure class="md:col-span-7"><Photo src={mattresses} unwrap alt="Wrapped mattresses, a desk chair and boxes loaded upright in a GRD moving truck" sizes="(min-width: 48rem) 56vw, 100vw" class="aspect-[4/3]" /><figcaption class="small mt-3 text-soft">Mattresses covered and stood on a blanket, off the truck floor.</figcaption></figure>
+        <figure class="md:col-span-5 md:mt-24"><Photo src={basement} unwrap delay={1} alt="Armchairs and a dining chair wrapped in blankets and clear film in a basement" sizes="(min-width: 48rem) 40vw, 100vw" focus="40% 60%" class="aspect-[4/3] md:aspect-[5/6]" /><figcaption class="small mt-3 text-soft">A basement, wrapped and ready to go up the stairs.</figcaption></figure>
+        <figure class="md:col-span-6 md:col-start-2"><Photo src={machine} unwrap alt="Workshop machine under bubble wrap and stretch wrap" sizes="(min-width: 48rem) 48vw, 100vw" focus="60% 25%" class="aspect-[16/10]" /><figcaption class="small mt-3 text-soft">Workshop equipment, cushioned before a commercial move.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-ivory" aria-labelledby="rev-h">
+    <div class="wrap">
+      <h2 id="rev-h" class="sr-only">Customer feedback</h2>
+      <figure class="mb-16 lg:mb-20" data-reveal>
+        <blockquote class="display h-lg max-w-[22ch]">“{featured.quote}”</blockquote>
+        <figcaption class="mt-6"><strong>{featured.name}</strong>, <a href={featured.url} rel="noopener" class="underline underline-offset-4 hover:text-blanket">{featured.source} recommendation</a>, {featured.when}</figcaption>
+      </figure>
+      <ReviewNotes items={reviews.slice(0, 3)} columns={3} />
+      <p class="small mt-10 text-soft">The three notes above are our short summaries of public reviews. Follow the links for each customer’s own words.</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="area-h">
+    <div class="wrap">
+      <div class="mb-10 grid gap-5 lg:mb-14 lg:grid-cols-2 lg:items-end lg:gap-24">
+        <h2 id="area-h" class="display h-lg max-w-[16ch]" data-reveal>Based in Mississauga, moving across the GTA</h2>
+        <p class="lead max-w-[48ch] text-soft" data-reveal style="--i:1">Pick a city to see where it sits from our base on Collett Road. Going further? <a href="/services/long-distance-moving/" class="underline underline-offset-4 hover:text-blanket">Ask about long distance</a>.</p>
+      </div>
+      <AreaMap />
+      <p class="mt-8"><a href="/service-areas/" class="link">Notes on moving in each area <Icon name="arrow" size={18} class="go" /></a></p>
+    </div>
+  </section>
+
+  <section class="section bg-ivory" aria-labelledby="faq-h">
+    <div class="wrap grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+      <div class="lg:sticky lg:top-36 lg:self-start">
+        <h2 id="faq-h" class="display h-lg max-w-[12ch]" data-reveal>Before you ask</h2>
+        <p class="mt-5 max-w-[36ch] text-soft">Something else on your mind? Call <a href={`tel:${business.phone.tel}`} class="font-semibold text-text underline underline-offset-4">{business.phone.display}</a>, or <a href="/contact/" class="font-semibold text-text underline underline-offset-4">send a message</a>.</p>
+      </div>
+      <Faq items={faqs} name="home-faq" />
+    </div>
+  </section>
+
+  <ClosingCta />
+</Layout>

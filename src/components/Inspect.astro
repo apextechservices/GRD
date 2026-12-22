@@ -1,0 +1,48 @@
+---
+/** One real photo, explained. Each marker describes only what the picture shows. */
+import truck from '../assets/photos/truck-wrapped.jpg';
+import Photo from './Photo.astro';
+const spots = [
+  { x: 25, y: 44, title: 'Quilted blankets go on first', body: 'Thick padding over wood and corners, where knocks do their damage.' },
+  { x: 13, y: 53, title: 'Stretch wrap holds it together', body: 'Clear wrap keeps the padding tight and drawers closed.' },
+  { x: 73, y: 67, title: 'Heavy pieces ride on wheels', body: 'Less lifting for the crew, and less strain on the furniture.' },
+  { x: 90, y: 43.500, title: 'Loaded along the wall', body: 'Pieces sit beside the tie-off rail with the floor kept clear.' },
+];
+---
+<div class="inspect" data-inspect>
+  <Photo src={truck} unwrap alt="Inside a moving truck: furniture wrapped in blue quilted blankets and clear wrap, with one piece on a wheeled dolly" sizes="(min-width: 64rem) 42vw, 100vw" focus="50% 55%" class="aspect-[4/5]">
+    {spots.map((s, i) => <span class:list={['pin', i === 0 && 'on']} style={`left:${s.x}%;--y:${s.y}`} data-pin={i} aria-hidden="true">{i + 1}</span>)}
+  </Photo>
+  <ol class="list">
+    {spots.map((s, i) => (
+      <li>
+        <button type="button" class:list={['spot', i === 0 && 'on']} data-spot={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+          <span class="n" aria-hidden="true">{i + 1}</span>
+          <span><span class="h-md block">{s.title}</span><span class="mt-1.5 block text-mist">{s.body}</span></span>
+        </button>
+      </li>
+    ))}
+  </ol>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-inspect]').forEach((root) => {
+    const spots = [...root.querySelectorAll<HTMLElement>('[data-spot]')];
+    const pins = [...root.querySelectorAll<HTMLElement>('[data-pin]')];
+    const pick = (i: number) => {
+      spots.forEach((s, n) => { s.classList.toggle('on', n === i); s.setAttribute('aria-pressed', String(n === i)); });
+      pins.forEach((p, n) => p.classList.toggle('on', n === i));
+    };
+    spots.forEach((s, i) => { s.addEventListener('click', () => pick(i)); s.addEventListener('focus', () => pick(i)); s.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pick(i); }); });
+    pins.forEach((p, i) => p.addEventListener('click', () => pick(i)));
+  });
+</script>
+<style>
+  .inspect { display: grid; gap: 1.5rem; }
+  /* Photo is 2:3 shown at 4:5 with 55% focus, so marker heights are remapped to the crop. */
+  .pin { position: absolute; top: calc((var(--y) * 1.2 - 11) * 1%); z-index: 1; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; margin: -1.125rem; border-radius: 50%; background: var(--color-ink); color: #fff; font-weight: 680; font-size: 0.9375rem; box-shadow: 0 0 0 2px #fff; transition: transform 0.35s var(--ease-out), background-color 0.25s, color 0.25s; cursor: pointer; }
+  .pin.on { background: var(--color-gold); color: var(--color-ink); transform: scale(1.3); }
+  .spot { display: grid; grid-template-columns: 2.25rem 1fr; gap: 1rem; width: 100%; padding: 1.25rem 0; border-bottom: 1px solid var(--color-ink-3); text-align: left; }
+  .n { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; border: 1.5px solid var(--color-ink-3); font-weight: 680; font-size: 0.875rem; transition: background-color 0.25s, color 0.25s, border-color 0.25s; }
+  .spot.on .n { background: var(--color-gold); border-color: var(--color-gold); color: var(--color-ink); }
+  @media (min-width: 64rem) { .inspect { grid-template-columns: 0.95fr 1fr; gap: clamp(3rem, 6vw, 6.5rem); align-items: center; } }
+</style>

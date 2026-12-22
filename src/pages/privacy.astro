@@ -1,0 +1,32 @@
+---
+// DRAFT FOR OWNER / LEGAL REVIEW. This text describes what the website's code does.
+// Review status is tracked in docs/BUSINESS-FACTS.md.
+import PageHero from '../components/PageHero.astro';
+import { addressLine, business } from '../config/business';
+import Layout from '../layouts/Layout.astro';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Privacy', href: '/privacy/' }];
+---
+<Layout title="Privacy | GRD Moving and Storage" description="How GRD Moving and Storage uses the information you send through this website, what is stored on your device, and how to ask about your details." schema={[breadcrumbSchema(crumbs)]}>
+  <PageHero title="Your information" intro="What this website collects, what it’s for, and how to ask us about it." crumbs={crumbs} />
+  <div class="wrap section prose">
+    <h2>What you send us</h2>
+    <p>The quote form asks for details about your move and a way to contact you: your name, phone number, email if you give one, the addresses or cities involved, your moving date and anything you add in the notes. We only receive it when you press Send.</p>
+    <h2>What we use it for</h2>
+    <p>To prepare your quote, ask follow-up questions and arrange your move if you go ahead. Ticking the permission box lets us contact you about that quote. It doesn’t sign you up for marketing.</p>
+    <h2>How it reaches us</h2>
+    <p>The website sends your request to GRD by email, using a hosting provider and an email delivery provider. They process it so it can reach us, and may do so outside Canada.</p>
+    <h2>What stays on your device</h2>
+    <p>While you fill in the quote form, your move details are kept in your browser for that session, so a refresh doesn’t lose them. Your name, phone and email are never saved this way. If you use the moving checklist, your ticks are saved in your browser until you clear them.</p>
+    <h2>Other services</h2>
+    <p>The map on our contact page loads from Google only if you ask to see it. Links to Google, Facebook and WhatsApp take you to those services, which have their own privacy policies.</p>
+    <h2>Questions or changes</h2>
+    <p>To see, correct or delete information you’ve sent us, call <a href={`tel:${business.phone.tel}`}>{business.phone.display}</a>{business.email && <Fragment> or email <a href={`mailto:${business.email}`}>{business.email}</a></Fragment>}, or write to {business.name}, {addressLine}.</p>
+  </div>
+</Layout>
+<style>
+  .prose h2 { font-size: 1.5rem; font-weight: 640; font-stretch: 108%; margin: 2.75rem 0 0.75rem; }
+  .prose h2:first-child { margin-top: 0; }
+  .prose p { max-width: 66ch; color: var(--color-soft); }
+  .prose a { color: var(--color-text); text-decoration: underline; text-underline-offset: 4px; }
+</style>

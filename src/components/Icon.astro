@@ -1,0 +1,18 @@
+---
+/** Small icon set, one stroke weight. Always decorative: the text beside it carries the meaning. */
+const paths = {
+  arrow: 'M4 12h15M13 6l6 6-6 6',
+  phone: 'M6.6 3.5h3l1.5 4.2-2 1.5a12 12 0 0 0 5.7 5.7l1.5-2 4.2 1.5v3a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z',
+  chat: 'M4 20l1.3-4A8 8 0 1 1 8.4 19L4 20ZM9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.6-2-1-.9.8a5 5 0 0 1-1.8-1.8l.8-.9-1-2L9 9.5Z',
+  mail: 'M3.5 6h17v12h-17zM4 6.5l8 6.5 8-6.5',
+  pin: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.800 12 21 12 21ZM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 7v5l3.500 2',
+  star: 'M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.800L12 3.500Z',
+  check: 'M5 12.500l4.500 4.500L19 7.500',
+  external: 'M8 6h10v10M18 6L6 18',
+  print: 'M7 9V4h10v5M7 17H4.500V9h15v8H17M7 14h10v6H7z',
+} as const;
+interface Props { name: keyof typeof paths; size?: number; class?: string; fill?: boolean }
+const { name, size = 20, class: cls, fill = false } = Astro.props;
+---
+<svg class={cls} width={size} height={size} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={paths[name]} /></svg>
