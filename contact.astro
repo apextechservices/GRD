@@ -1,0 +1,57 @@
+---
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import QuoteWizard from '../components/QuoteWizard';
+import { addressLine, business } from '../config/business';
+import Layout from '../layouts/Layout.astro';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Contact', href: '/contact/' }];
+---
+<Layout title="Contact GRD Moving and Storage | Mississauga, ON" description={`Call ${business.phone.display}, message or email GRD Moving and Storage in Mississauga, or send your moving details online. Open ${business.hours.display}.`} schema={[breadcrumbSchema(crumbs)]} dock={false}>
+  <PageHero title="Talk to us." intro={`Call, message or fill in the form below. We’re open ${business.hours.display}.`} crumbs={crumbs}>
+    <a href={`tel:${business.phone.tel}`} class="btn btn-gold max-sm:w-full"><Icon name="phone" /> Call {business.phone.display}</a>
+    {business.whatsapp.enabled && <a href={business.whatsapp.url} rel="noopener" class="btn btn-line max-sm:w-full"><Icon name="chat" /> WhatsApp</a>}
+    <a href="#quote" class="btn btn-line max-sm:w-full">Request a quote</a>
+  </PageHero>
+
+  <section class="section" aria-labelledby="find-h"><div class="wrap grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-24">
+    <div>
+      <h2 id="find-h" class="display h-lg">Find us</h2>
+      <dl class="mt-8 grid gap-7">
+        <div><dt class="flex items-center gap-2.5 font-semibold"><Icon name="pin" class="text-blanket" /> Address</dt><dd class="mt-1.5 text-soft">{addressLine}<br />Please call before you visit.</dd></div>
+        <div><dt class="flex items-center gap-2.5 font-semibold"><Icon name="clock" class="text-blanket" /> Hours</dt><dd class="mt-1.5 text-soft">Open {business.hours.display}. {business.hours.note}</dd></div>
+        {business.email && <div><dt class="flex items-center gap-2.5 font-semibold"><Icon name="mail" class="text-blanket" /> Email</dt><dd class="mt-1.5"><a href={`mailto:${business.email}`} class="inline-block py-1 text-soft underline underline-offset-4 hover:text-blanket">{business.email}</a></dd></div>}
+      </dl>
+      <div class="mt-9 flex flex-wrap gap-x-7"><a href={business.links.directions} rel="noopener" class="link">Get directions <Icon name="external" size={18} /></a><a href={business.links.facebook} rel="noopener" class="link">Facebook <Icon name="external" size={18} /></a></div>
+    </div>
+    <div class="map" data-embed={business.links.mapEmbed}>
+      <div class="blanket on-dark grid h-full content-center justify-items-center gap-4 p-8 text-center">
+        <Icon name="pin" size={44} class="text-gold" />
+        <p class="h-md">{business.address.street}, {business.address.city}</p>
+        <button type="button" class="btn btn-white">Show the map</button>
+        <p class="small max-w-[34ch]">Loads Google Maps, which may set its own cookies.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section id="quote" class="section bg-ivory" aria-labelledby="q-h"><div class="wrap max-w-[68rem]">
+    <h2 id="q-h" class="display h-lg">Request a quote</h2>
+    <p class="lead mt-4 mb-10 text-soft">Five short steps. Asking costs nothing and doesn’t commit you to anything.</p>
+    <QuoteWizard client:visible={{ rootMargin: '400px' }} />
+  </div></section>
+</Layout>
+<script>
+  document.querySelector('[data-embed] button')?.addEventListener('click', (e) => {
+    const box = (e.currentTarget as HTMLElement).closest<HTMLElement>('[data-embed]')!;
+    const frame = document.createElement('iframe');
+    frame.src = box.dataset.embed!;
+    frame.title = 'Google map showing GRD Moving and Storage, 7276 Collett Rd, Mississauga';
+    frame.allowFullscreen = true;
+    box.replaceChildren(frame);
+    frame.focus();
+  });
+</script>
+<style is:global>
+  .map { aspect-ratio: 4 / 3.4; border-radius: var(--radius-card); overflow: hidden; background: var(--color-ivory); }
+  .map iframe { width: 100%; height: 100%; border: 0; }
+</style>

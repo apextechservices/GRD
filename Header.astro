@@ -1,0 +1,99 @@
+---
+import { business } from '../config/business';
+import { nav } from '../config/site';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+const path = Astro.url.pathname;
+const current = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const tabs = nav.filter((n) => n.href !== '/'); // the logo already goes home
+---
+<header class:list={['site on-dark sticky top-0 z-40 text-white', { over: path === '/' }]}>
+  <div class="wrap bar">
+    <a href="/" class="shrink-0 py-2" aria-label={`${business.name}, home`}>
+      <Logo class="h-10 w-auto text-gold lg:h-[2.75rem] xl:h-[3rem]" />
+    </a>
+
+    <nav aria-label="Main" class="tab">
+      <ul>
+        {tabs.map((n) => (
+          <li><a href={n.href} aria-current={current(n.href) ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+      <a href="/quote/" class="tab-quote" aria-current={current('/quote/') ? 'page' : undefined}>Get a quote</a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a href={`tel:${business.phone.tel}`} class="hidden items-center gap-2 py-3 font-semibold whitespace-nowrap tabular-nums hover:text-gold-bright sm:inline-flex">
+        <Icon name="phone" size={18} /><span class="sr-only">Call </span>{business.phone.display}
+      </a>
+      <button type="button" class="burger" data-menu-open aria-haspopup="dialog" aria-label="Open menu"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu on-dark" data-menu aria-label="Menu">
+  <div class="flex min-h-full flex-col px-[var(--gutter)] pb-8">
+    <div class="flex h-[4.75rem] shrink-0 items-center justify-between">
+      <Logo class="h-10 w-auto text-gold" />
+      <button type="button" class="burger is-open" data-menu-close aria-label="Close menu"><span></span><span></span></button>
+    </div>
+    <nav aria-label="Mobile" class="my-auto py-6">
+      <ul>
+        {nav.map((n, i) => (
+          <li style={`--i:${i}`}><a href={n.href} class="menu-link" aria-current={current(n.href) ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="grid gap-3">
+      <a href="/quote/" class="btn btn-gold">Get my moving quote <Icon name="arrow" class="go" /></a>
+      <a href={`tel:${business.phone.tel}`} class="btn btn-line"><Icon name="phone" /> Call {business.phone.display}</a>
+      <p class="small mt-2 text-mist">Open {business.hours.display}.</p>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .site { background: var(--color-ink); transition: background-color 0.3s, box-shadow 0.3s; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; height: var(--header); }
+  :global(.scrolled) .site { box-shadow: 0 1px 0 var(--color-ink-3), 0 12px 30px -18px rgb(0 0 0 / 0.7); }
+  /* Over the home page photo the bar is clear, and turns solid once the photo has gone. */
+  :global(.js:not(.past-hero)) .site.over { background: transparent; box-shadow: none; }
+
+  /* The glass tab. The only glass surface on the site. Older Safari gets its own block: written side by side, the build drops the standard line. */
+  .tab { display: none; align-items: center; gap: 0.15rem; padding: 0.3rem; border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.2); background: rgb(16 19 27 / 0.42); backdrop-filter: blur(16px) saturate(1.4); }
+  @supports not (backdrop-filter: blur(1px)) { .tab { -webkit-backdrop-filter: blur(16px) saturate(1.4); } }
+  .tab ul { display: flex; }
+  .tab a { display: flex; align-items: center; min-height: 2.75rem; padding-inline: 0.72rem; border-radius: 999px; font-size: 0.9375rem; font-weight: 560; white-space: nowrap; transition: background-color 0.2s, color 0.2s; }
+  .tab li a:hover { background: rgb(255 255 255 / 0.14); }
+  .tab li a[aria-current] { background: rgb(255 255 255 / 0.18); color: var(--color-gold-bright); }
+  .tab .tab-quote { margin-left: 0.25rem; padding-inline: 1.05rem; background: #fff; color: var(--color-ink); font-weight: 660; }
+  .tab .tab-quote:hover { background: var(--color-gold-bright); }
+
+  .burger { position: relative; width: 3rem; height: 3rem; margin-right: -0.6rem; }
+  .burger span { position: absolute; left: 0.7rem; right: 0.7rem; height: 2px; top: calc(50% - 1px); background: currentColor; border-radius: 2px; transform: translateY(-4px); }
+  .burger span + span { transform: translateY(4px); }
+  .burger.is-open span { transform: rotate(45deg); }
+  .burger.is-open span + span { transform: rotate(-45deg); }
+
+  @media (min-width: 64rem) {
+    .tab { display: flex; }
+    .bar .burger { display: none; }
+  }
+  @media (min-width: 64rem) and (max-width: 71rem) {
+    .bar { gap: 0.75rem; }
+    .tab a { padding-inline: 0.5rem; font-size: 0.875rem; }
+    .tab .tab-quote { padding-inline: 0.8rem; }
+  }
+  @media (min-width: 80rem) {
+    .tab a { padding-inline: 1rem; }
+    .tab .tab-quote { padding-inline: 1.3rem; }
+  }
+
+  .menu { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; overflow-y: auto; background: var(--color-ink); color: #fff; opacity: 0; transition: opacity 0.22s, display 0.22s allow-discrete, overlay 0.22s allow-discrete; }
+  .menu[open] { opacity: 1; }
+  @starting-style { .menu[open] { opacity: 0; } }
+  .menu::backdrop { background: var(--color-ink); }
+  .menu-link { display: block; padding: 0.7rem 0; border-bottom: 1px solid var(--color-ink-3); font-size: clamp(1.6rem, 7vw, 2.1rem); font-weight: 640; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1.25; }
+  .menu-link[aria-current] { color: var(--color-gold); }
+  .menu[open] li { animation: rise 0.5s var(--ease-out) backwards; animation-delay: calc(60ms + var(--i) * 35ms); }
+</style>

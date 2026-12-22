@@ -1,0 +1,63 @@
+---
+import crew from '../assets/photos/crew-wrapping.jpg';
+import truck from '../assets/photos/truck-wrapped.jpg';
+import ClosingCta from '../components/ClosingCta.astro';
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import Photo from '../components/Photo.astro';
+import { addressLine, business } from '../config/business';
+import Layout from '../layouts/Layout.astro';
+import { breadcrumbSchema } from '../lib/schema';
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'About', href: '/about/' }];
+const expect = [
+  { title: 'Questions before a price', body: 'Stairs, elevators, parking, the piano nobody mentioned. Asking early is how a quote stays accurate.' },
+  { title: 'Wrapping before lifting', body: 'Blankets and stretch wrap go on in the room, not at the truck.' },
+  { title: 'A reply where you want it', body: 'Phone, text, WhatsApp or email. Tell us once and we’ll stick to it.' },
+  { title: 'Respect for your home', body: 'It’s your place until the last box leaves it, and yours again at the other end.' },
+];
+---
+<Layout title="About GRD Moving and Storage | Mississauga Movers" description="Meet GRD Moving and Storage, a Mississauga moving company that wraps first and lifts second. How we work, and what to expect when you book with us." schema={[breadcrumbSchema(crumbs)]}>
+  <PageHero title="It’s never just furniture." intro="It’s the table your kids did homework on and the chair you finally found the right spot for. GRD Moving and Storage is a Mississauga company that moves those things for a living." crumbs={crumbs} photo={crew} alt="Two GRD movers steadying a headboard wrapped in a blue quilted blanket and tape" focus="42% 62%" />
+
+  <section class="section"><div class="wrap grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-24">
+    <h2 class="display h-lg max-w-[13ch]" data-reveal>Wrap first. Lift second.</h2>
+    <div class="lead grid max-w-[60ch] gap-6" data-reveal style="--i:1">
+      <p>Moving is stressful for ordinary reasons. The keys come at noon, the elevator is booked until two, and everything you own is in the hallway.</p>
+      <p>We can’t change the closing date. We can turn up ready, protect your things properly and keep you posted, so you have one less thing to hold together that day.</p>
+      <p>Look through the photos from our jobs and you’ll keep seeing blue. Those are quilted moving blankets, and they go on before a piece leaves the room. It’s a small habit that says a lot about how we’d like to treat your home.</p>
+    </div>
+  </div></section>
+
+  <section class="section bg-ivory" aria-labelledby="exp-h"><div class="wrap grid items-center gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-24">
+    <Photo src={truck} unwrap alt="Blanket-wrapped furniture and a covered wardrobe inside a moving truck" sizes="(min-width: 64rem) 36vw, 100vw" focus="40% 60%" class="aspect-[4/5]" />
+    <div>
+      <h2 id="exp-h" class="display h-lg mb-10" data-reveal>What you can expect</h2>
+      <dl class="grid gap-x-10 gap-y-9 sm:grid-cols-2">{expect.map((e, i) => <div data-reveal style={`--i:${i}`}><dt class="h-md">{e.title}</dt><dd class="mt-2.5 text-soft">{e.body}</dd></div>)}</dl>
+    </div>
+  </div></section>
+
+  <section class="section" aria-labelledby="det-h"><div class="wrap grid gap-12 lg:grid-cols-2 lg:gap-24">
+    <div>
+      <h2 id="det-h" class="display h-lg max-w-[14ch]" data-reveal>Do your homework on us</h2>
+      <p class="lead mt-5 max-w-[46ch] text-soft">Hiring a mover means handing over your keys. Check who we are, read what others say, and ask us anything before you book.</p>
+      <p class="mt-6"><a href="/reviews/" class="link">Read customer feedback <Icon name="arrow" size={18} class="go" /></a></p>
+    </div>
+    <dl class="facts">
+      <div><dt>Name</dt><dd>{business.name}</dd></div>
+      <div><dt>Address</dt><dd>{addressLine}</dd></div>
+      <div><dt>Phone</dt><dd><a href={`tel:${business.phone.tel}`}>{business.phone.display}</a></dd></div>
+      {business.email && <div><dt>Email</dt><dd><a href={`mailto:${business.email}`}>{business.email}</a></dd></div>}
+      <div><dt>Hours</dt><dd>{business.hours.display}</dd></div>
+      <div><dt>Google</dt><dd><a href={business.links.google} rel="noopener">{business.rating.google.value} from {business.rating.google.count} reviews</a></dd></div>
+      <div><dt>Facebook</dt><dd><a href={business.links.facebookReviews} rel="noopener">{business.rating.facebook.recommend} recommend, {business.rating.facebook.count} reviews</a></dd></div>
+    </dl>
+  </div></section>
+  <ClosingCta title="Let’s talk about your move." />
+</Layout>
+<style>
+  .facts > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; padding: 0.95rem 0; border-bottom: 1px solid var(--color-rule); }
+  .facts dt { color: var(--color-soft); }
+  .facts dd { font-weight: 560; overflow-wrap: anywhere; }
+  .facts a { display: inline-block; padding-block: 0.2rem; text-decoration: underline; text-underline-offset: 4px; }
+  .facts a:hover { color: var(--color-blanket); }
+</style>

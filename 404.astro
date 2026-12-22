@@ -1,0 +1,12 @@
+---
+import Icon from '../components/Icon.astro';
+import { business } from '../config/business';
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Page not found | GRD Moving and Storage" description="That page isn’t here. Find moving services, request a quote or call GRD Moving and Storage." noindex>
+  <section class="blanket on-dark"><div class="wrap grid min-h-[70svh] content-center py-24">
+    <h1 class="display h-xl max-w-[14ch]">This page has moved out.</h1>
+    <p class="lead mt-6 max-w-[44ch]">Or the address has a typo. Either way, these will get you back on track.</p>
+    <div class="mt-9 flex flex-wrap gap-3"><a href="/" class="btn btn-gold">Go to the home page <Icon name="arrow" class="go" /></a><a href="/services/" class="btn btn-line">See services</a><a href={`tel:${business.phone.tel}`} class="btn btn-line"><Icon name="phone" /> {business.phone.display}</a></div>
+  </div></section>
+</Layout>

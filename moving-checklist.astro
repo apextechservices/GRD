@@ -1,0 +1,78 @@
+---
+import ClosingCta from '../components/ClosingCta.astro';
+import Icon from '../components/Icon.astro';
+import PageHero from '../components/PageHero.astro';
+import { checklist } from '../data/content';
+import Layout from '../layouts/Layout.astro';
+import { breadcrumbSchema } from '../lib/schema';
+const total = checklist.reduce((n, s) => n + s.items.length, 0);
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Moving checklist', href: '/moving-checklist/' }];
+---
+<Layout title="Moving Checklist for Ontario Moves, Printable | GRD Moving" description="A practical moving checklist: what to do weeks ahead, how to pack, what to keep with you, and the first days after. Tick items off online or print it." schema={[breadcrumbSchema(crumbs)]}>
+  <PageHero title="The moving checklist" intro={`${total} things worth remembering, in the order you’ll need them. Your ticks are saved on this device only.`} crumbs={crumbs}>
+    <button type="button" class="btn btn-gold no-print" data-print><Icon name="print" /> Print it</button>
+  </PageHero>
+  <section class="section" data-checklist><div class="wrap grid gap-12 lg:grid-cols-[16rem_1fr] lg:gap-24">
+    <aside class="no-print lg:sticky lg:top-36 lg:self-start" aria-label="Progress">
+      <p class="h-md" role="status" aria-atomic="true"><span data-done>0</span> of {total} done</p>
+      <div class="bar" aria-hidden="true"><i data-bar></i></div>
+      <nav aria-label="Checklist sections" class="mt-6"><ul class="flex flex-wrap gap-x-6 lg:block">{checklist.map((s) => <li><a href={`#${s.id}`} class="flex min-h-11 items-center justify-between gap-3 underline-offset-4 hover:text-blanket hover:underline">{s.title}<span class="tabular-nums text-soft" data-count={s.id}>0/{s.items.length}</span></a></li>)}</ul></nav>
+      <button type="button" class="plain" data-clear hidden>Clear all ticks</button>
+      <button type="button" class="plain" data-undo hidden>Undo clear</button>
+    </aside>
+    <div class="lists grid gap-14">
+      {checklist.map((s) => (
+        <section id={s.id} class="scroll-mt-32" aria-labelledby={`${s.id}-h`}>
+          <h2 id={`${s.id}-h`} class="display h-lg">{s.title}</h2>
+          <p class="mt-2 mb-5 text-soft">{s.hint}</p>
+          <ul class="border-t border-rule">{s.items.map((t, i) => <li class="border-b border-rule"><label class="task"><input type="checkbox" data-task={`${s.id}-${i}`} /><span>{t}</span></label></li>)}</ul>
+        </section>
+      ))}
+    </div>
+  </div></section>
+  <div class="no-print"><ClosingCta title="Tick the biggest one off now." /></div>
+</Layout>
+<script>
+  const KEY = 'grd-checklist';
+  const tasks = [...document.querySelectorAll<HTMLInputElement>('[data-task]')];
+  const [done, bar, clear, undo] = ['done', 'bar', 'clear', 'undo'].map((n) => document.querySelector<HTMLElement>(`[data-${n}]`)!);
+  let backup: string[] = [];
+  const ticked = () => tasks.filter((t) => t.checked).map((t) => t.dataset.task!);
+  const restore = (ids: string[]) => tasks.forEach((t) => { t.checked = ids.includes(t.dataset.task!); });
+  const render = (save = true) => {
+    const ids = ticked();
+    done.textContent = String(ids.length);
+    bar.style.transform = `scaleX(${ids.length / tasks.length})`;
+    clear.hidden = ids.length === 0;
+    document.querySelectorAll<HTMLElement>('[data-count]').forEach((c) => {
+      const mine = tasks.filter((t) => t.dataset.task!.startsWith(`${c.dataset.count}-`));
+      c.textContent = `${mine.filter((t) => t.checked).length}/${mine.length}`;
+    });
+    if (save) try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch { /* storage blocked */ }
+  };
+  try { const saved = JSON.parse(localStorage.getItem(KEY) ?? '[]'); if (Array.isArray(saved)) restore(saved); } catch { /* start empty */ }
+  render(false);
+  tasks.forEach((t) => t.addEventListener('change', () => { undo.hidden = true; render(); }));
+  clear.addEventListener('click', () => { backup = ticked(); restore([]); render(); undo.hidden = false; undo.focus(); });
+  undo.addEventListener('click', () => { restore(backup); render(); clear.focus(); undo.hidden = true; });
+  document.querySelector('[data-print]')?.addEventListener('click', () => print());
+</script>
+<style>
+  .bar { height: 6px; margin-top: 0.9rem; border-radius: 3px; overflow: hidden; background: var(--color-rule); }
+  .bar i { display: block; height: 100%; background: var(--color-blanket); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.45s var(--ease-out); }
+  .plain { min-height: 2.75rem; margin-top: 0.75rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+  .plain[hidden] { display: none; }
+  .task { display: flex; align-items: flex-start; gap: 1rem; padding: 0.95rem 0; }
+  .task input { appearance: none; flex: none; width: 1.6rem; height: 1.6rem; border: 2px solid #8b8f99; border-radius: 4px; background: #fff; transition: background-color 0.18s, border-color 0.18s; cursor: pointer; }
+  .task input:checked { border-color: var(--color-blanket); background: var(--color-blanket) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E") center / 90% no-repeat; }
+  .task:hover input:not(:checked) { border-color: var(--color-blanket); }
+  .task span { background: linear-gradient(currentColor, currentColor) 0 55% / 0 1.5px no-repeat; transition: background-size 0.4s var(--ease-out), color 0.3s; }
+  .task input:checked + span { color: var(--color-soft); text-decoration: line-through; }
+  @media print {
+    .lists { gap: 5mm; margin-top: 5mm; }
+    .lists section { break-inside: avoid; }
+    .lists p { margin: 0 0 1.5mm; }
+    .task { gap: 3mm; padding: 1.1mm 0; }
+    .task input { width: 4mm; height: 4mm; border-width: 1px; print-color-adjust: exact; }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+/** Services as an index. On large screens the photo beside it changes with the row you're on. */
+import { Picture } from 'astro:assets';
+import { services } from '../data/services';
+import Icon from './Icon.astro';
+---
+<div class="index" data-index>
+  <ul class="rows">
+    {services.map((s, i) => (
+      <li data-reveal style={`--i:${i}`}>
+        <a href={`/services/${s.slug}/`} class:list={['row', i === 0 && 'on']} data-row={i}>
+          <span class="thumb"><Picture src={s.photo} alt="" formats={['avif', 'webp']} widths={[200, 320]} sizes="96px" loading="lazy" style={`object-position:${s.focus}`} /></span>
+          <span class="txt"><span class="h-md name">{s.name}</span><span class="desc">{s.line}</span></span>
+          <Icon name="arrow" size={24} class="arrow" />
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="stack" aria-hidden="true" data-unwrap>
+    {services.map((s, i) => (
+      <div class:list={['pane', i === 0 && 'on']} data-pane={i}>
+        <Picture src={s.photo} alt="" formats={['avif', 'webp']} widths={[640, 860, 1100]} sizes="(min-width: 64rem) 44vw, 1px" loading="lazy" quality={62} style={`object-position:${s.focus}`} />
+      </div>
+    ))}
+    <div class="wrapper blanket"></div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-index]').forEach((root) => {
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-row]')];
+    const panes = [...root.querySelectorAll<HTMLElement>('[data-pane]')];
+    let z = 1;
+    const show = (i: number) => {
+      if (rows[i].classList.contains('on')) return;
+      rows.forEach((r, n) => r.classList.toggle('on', n === i));
+      panes.forEach((p, n) => p.classList.toggle('on', n === i));
+      panes[i].style.zIndex = String(++z);
+      panes[i].animate([{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0)' }], {
+        duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 520, easing: 'cubic-bezier(.22,1,.36,1)',
+      });
+    };
+    rows.forEach((r, i) => {
+      r.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') show(i); });
+      r.addEventListener('focus', () => show(i));
+    });
+  });
+</script>
+
+<style>
+  .rows { border-top: 1px solid var(--color-rule); }
+  .row { display: grid; grid-template-columns: 5.5rem 1fr auto; align-items: center; gap: 1.1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--color-rule); }
+  .thumb { aspect-ratio: 1; overflow: hidden; border-radius: var(--radius-card); }
+  .thumb :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .name { display: block; letter-spacing: -0.02em; }
+  .desc { display: block; margin-top: 0.3rem; color: var(--color-soft); }
+  .row :global(.arrow) { color: var(--color-bronze); transition: transform 0.35s var(--ease-out); }
+  .stack { display: none; }
+  @media (min-width: 64rem) {
+    .index { display: grid; grid-template-columns: 1fr 0.9fr; gap: clamp(3rem, 6vw, 6.5rem); }
+    .row { grid-template-columns: 1fr auto; padding: 1.7rem 0; }
+    .thumb { display: none; }
+    .txt { transition: transform 0.4s var(--ease-out); }
+    .name { transition: color 0.25s; }
+    .row.on .name { color: var(--color-blanket); }
+    .row.on .txt { transform: translateX(0.9rem); }
+    .row :global(.arrow) { opacity: 0.35; }
+    .row.on :global(.arrow) { opacity: 1; color: var(--color-blanket); }
+    .row:hover :global(.arrow) { transform: translateX(6px); }
+    .stack { position: relative; display: block; overflow: hidden; border-radius: var(--radius-card); min-height: 34rem; }
+    .pane { position: absolute; inset: 0; overflow: hidden; }
+    .pane:first-child { z-index: 1; }
+    .pane :global(img) { width: 100%; height: 100%; object-fit: cover; }
+    .stack .wrapper { z-index: 99; }
+  }
+</style>

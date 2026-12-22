@@ -1,0 +1,15 @@
+---
+/** Customer feedback. Shows an approved quotation when there is one, otherwise our labelled summary. */
+import type { Review } from '../data/reviews';
+interface Props { items: Review[]; columns?: 2 | 3 }
+const { items, columns = 2 } = Astro.props;
+---
+<ul class:list={['grid gap-x-12 gap-y-10 md:grid-cols-2', columns === 3 && 'lg:grid-cols-3']}>
+  {items.map((r, i) => (
+    <li data-reveal style={`--i:${i % columns}`} class="flex flex-col border-t-2 border-dashed border-blanket/45 pt-6">
+      <p class="font-semibold text-bronze">{r.tag}</p>
+      {r.quote ? <blockquote class="lead mt-3">“{r.quote}”</blockquote> : <p class="lead mt-3">{r.summary}</p>}
+      <p class="small mt-4 text-soft"><strong class="text-text">{r.name}</strong>, {r.when}. <a href={r.url} rel="noopener" class="inline-block py-1 underline underline-offset-4 hover:text-blanket">Read it on {r.source}<span class="sr-only">: {r.name}’s review</span></a></p>
+    </li>
+  ))}
+</ul>

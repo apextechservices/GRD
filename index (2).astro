@@ -1,0 +1,47 @@
+---
+import ClosingCta from '../../components/ClosingCta.astro';
+import Icon from '../../components/Icon.astro';
+import PageHero from '../../components/PageHero.astro';
+import Photo from '../../components/Photo.astro';
+import { services } from '../../data/services';
+import Layout from '../../layouts/Layout.astro';
+import { breadcrumbSchema, serviceSchema } from '../../lib/schema';
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Services', href: '/services/' }];
+---
+<Layout title="Moving Services in Mississauga | GRD Moving and Storage" description="Residential and office moving, packing, long-distance moves and storage from a Mississauga moving company. See what each service covers and request a quote." schema={[breadcrumbSchema(crumbs), ...services.map((s) => serviceSchema(s.name, s.seo.description, `/services/${s.slug}/`))]}>
+  <PageHero title="One crew for the whole move" intro="Take the full service or only the part you need. Everything below can be combined in a single quote." crumbs={crumbs}>
+    {services.map((s) => <a href={`#${s.slug}`} class="jump">{s.name}</a>)}
+  </PageHero>
+
+  {services.map((s, i) => (
+    <section id={s.slug} class:list={['section scroll-mt-20', i % 2 === 1 && 'bg-ivory']} aria-labelledby={`${s.slug}-h`}>
+      <div class:list={['wrap grid items-center gap-10 lg:gap-24', i % 2 ? 'lg:grid-cols-[1fr_1.15fr]' : 'lg:grid-cols-[1.15fr_1fr]']}>
+        <Photo src={s.photo} alt={s.alt} unwrap sizes="(min-width: 64rem) 50vw, 100vw" focus={s.focus} class={`aspect-[4/3] ${i % 2 ? 'lg:order-2' : ''} ${i % 3 === 1 ? 'lg:aspect-square' : 'lg:aspect-[5/4]'}`} />
+        <div>
+          <h2 id={`${s.slug}-h`} class="display h-lg" data-reveal>{s.name}</h2>
+          <p class="lead mt-5 text-soft" data-reveal style="--i:1">{s.intro}</p>
+          <ul class="mt-7 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+            {s.covers.items.map((c) => <li class="flex gap-3"><Icon name="check" class="mt-1 shrink-0 text-blanket" /> {c}</li>)}
+          </ul>
+          <details class="q mt-7"><summary>{s.faqs[0].q}</summary><p>{s.faqs[0].a}</p></details>
+          <div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <a href="/quote/" class="btn btn-gold">Get my moving quote <Icon name="arrow" class="go" /></a>
+            <a href={`/services/${s.slug}/`} class="link">More about {s.name.toLowerCase()}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  ))}
+  <ClosingCta />
+</Layout>
+<style>
+  .jump { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1rem; border: 1px solid var(--color-ink-3); border-radius: var(--radius-card); font-weight: 560; transition: border-color 0.2s, color 0.2s; }
+  .jump:hover { border-color: var(--color-gold); color: var(--color-gold-bright); }
+  .q { border-block: 1px solid var(--color-rule); }
+  .q summary { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.95rem 0; font-weight: 620; list-style: none; }
+  .q summary::-webkit-details-marker { display: none; }
+  .q summary::after { content: ''; flex: none; width: 1.1rem; height: 1.1rem; background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat; transition: background-size 0.3s var(--ease-out); }
+  .q[open] summary::after { background-size: 100% 2px, 2px 0; }
+  .q summary:hover { color: var(--color-blanket); }
+  .q p { padding-bottom: 1.1rem; color: var(--color-soft); }
+</style>

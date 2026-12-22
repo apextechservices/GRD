@@ -1,0 +1,73 @@
+---
+/** Service-area map. Shoreline: Natural Earth (public domain), projected at build time. */
+import { areas } from '../config/business';
+const base = { x: 356, y: 293 };
+const shore = 'M1020 685L953 696L856 735L804 745L789 752L716 764L700 774L674 796L628 816L614 828L598 837L581 833L549 816L512 812L436 816L399 810L324 783L288 762L263 731L262 691L281 657L331 601L381 519L385 497L387 474L393 451L402 438L416 427L432 418L448 415L463 408L473 392L481 373L492 358L510 354L556 361L567 361L579 346L592 334L636 304L696 247L730 227L746 215L751 207L760 187L767 179L775 173L781 171L801 172L817 168L866 136L884 130L941 136L958 133L992 118L1020 113Z';
+---
+<div class="map-wrap" data-map>
+  <ul class="cities" aria-label="Cities GRD serves">
+    {areas.map((a) => <li><button type="button" class="city" data-city={a.name} aria-pressed="false">{a.name}</button></li>)}
+  </ul>
+  <svg class="map" viewBox="40 60 900 800" role="img" aria-label="Map of the western end of Lake Ontario showing GRD’s Mississauga base and the cities listed beside it">
+    <path d={shore} class="lake" />
+    <text x="640" y="590" class="lake-name">Lake Ontario</text>
+    <g>
+      {areas.map((a) => (
+        <g data-area={a.name} class="area">
+          <path d={`M${base.x} ${base.y}L${a.x} ${a.y}`} class="route" style={`--len:${Math.round(Math.hypot(a.x - base.x, a.y - base.y))}`} />
+          <circle cx={a.x} cy={a.y} r="34" class="hit" />
+          <circle cx={a.x} cy={a.y} r="9" class="dot" />
+          <text x={a.x + (a.anchor === 'end' ? -18 : a.anchor === 'start' ? 18 : 0)} y={a.y + (a.anchor === 'middle' ? -20 : 8)} text-anchor={a.anchor}>{a.name}</text>
+        </g>
+      ))}
+    </g>
+    <circle cx={base.x} cy={base.y} r="15" class="home" /><circle cx={base.x} cy={base.y} r="5" fill="#10131b" />
+    <text x={base.x + 26} y={base.y + 8} class="base">GRD</text>
+  </svg>
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-map]').forEach((root) => {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-city]')];
+    const marks = [...root.querySelectorAll<SVGGElement>('[data-area]')];
+    const pick = (name: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.city === name)));
+      marks.forEach((m) => { const on = m.dataset.area === name; m.classList.toggle('on', on); if (on) m.parentNode!.append(m); });
+    };
+    buttons.forEach((b) => {
+      b.addEventListener('click', () => pick(b.dataset.city!));
+      b.addEventListener('focus', () => pick(b.dataset.city!));
+      b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') pick(b.dataset.city!); });
+    });
+    marks.forEach((m) => m.addEventListener('click', () => pick(m.dataset.area!)));
+    pick('Toronto');
+  });
+</script>
+<style>
+  .map-wrap { display: grid; gap: 1.5rem; }
+  .cities { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .city { min-height: 2.75rem; padding: 0.45rem 0.95rem; border-radius: var(--radius-card); border: 1px solid var(--color-rule); background: var(--color-paper); font-weight: 580; transition: background-color 0.2s, color 0.2s, border-color 0.2s; }
+  .city:hover { border-color: var(--color-blanket); }
+  .city[aria-pressed='true'] { background: var(--color-blanket); border-color: var(--color-blanket); color: #fff; }
+  .map { width: 100%; height: auto; border-radius: var(--radius-card); background: #e9e2d3; }
+  .lake { fill: #c5d1ea; }
+  .lake-name { fill: #3c558f; font-size: 26px; font-stretch: 116%; font-weight: 520; text-anchor: middle; }
+  .area text { font-size: 23px; font-weight: 560; fill: #3b4150; transition: fill 0.2s; pointer-events: none; }
+  .hit { fill: transparent; cursor: pointer; }
+  .dot { fill: #3b4150; transition: fill 0.2s, transform 0.35s var(--ease-out); transform-box: fill-box; transform-origin: center; pointer-events: none; }
+  .route { fill: none; stroke: var(--color-blanket); stroke-width: 4; stroke-dasharray: 11 7; clip-path: circle(0 at 356px 293px); }
+  .area.on .route { clip-path: circle(700px at 356px 293px); transition: clip-path 1.1s var(--ease-out); }
+  .area.on .dot { fill: var(--color-blanket); transform: scale(1.55); }
+  .area.on text { fill: var(--color-blanket-deep); font-weight: 720; }
+  .home { fill: var(--color-gold); stroke: var(--color-ink); stroke-width: 4; }
+  .base { font-size: 25px; font-weight: 760; fill: var(--color-ink); paint-order: stroke; stroke: #e9e2d3; stroke-width: 9px; stroke-linejoin: round; pointer-events: none; }
+  @media (max-width: 40rem) {
+    /* Small labels would be unreadable, so phones show the chosen city only. */
+    .area text { font-size: 42px; visibility: hidden; }
+    .area.on text { visibility: visible; paint-order: stroke; stroke: #e9e2d3; stroke-width: 8px; }
+    .base { font-size: 42px; }
+    .lake-name { font-size: 38px; }
+    .dot { r: 13px; }
+    .home { r: 21px; }
+  }
+  @media (min-width: 64rem) { .map-wrap { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); align-items: start; } .cities { align-content: start; } }
+</style>
